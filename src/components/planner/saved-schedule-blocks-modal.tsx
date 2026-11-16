@@ -13,7 +13,6 @@ import {
   DialogTitle,
   Divider,
   IconButton,
-  MenuItem,
   Paper,
   Stack,
   TextField,
@@ -759,6 +758,7 @@ export function SavedScheduleBlocksModal({
           {viewMode === 'library' && subjectsList.length > 1 && (
             <TextField
               select
+              SelectProps={{ native: true }}
               size="small"
               label="Subject Library"
               value={activeSubject.id}
@@ -773,9 +773,9 @@ export function SavedScheduleBlocksModal({
                   parseRecurringConfig(s.recurring_config, s.name).saved_blocks
                     ?.length || 0;
                 return (
-                  <MenuItem key={s.id} value={s.id}>
+                  <option key={s.id} value={s.id}>
                     {s.name} ({count})
-                  </MenuItem>
+                  </option>
                 );
               })}
             </TextField>
@@ -1429,6 +1429,7 @@ export function SavedScheduleBlocksModal({
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
                   <TextField
                     select
+                    SelectProps={{ native: true }}
                     size="small"
                     label="Category"
                     value={draftAssignCategory}
@@ -1436,13 +1437,14 @@ export function SavedScheduleBlocksModal({
                     sx={{ flex: 1 }}
                   >
                     {effectiveTypes.map((t) => (
-                      <MenuItem key={t.slug} value={t.slug}>
+                      <option key={t.slug} value={t.slug}>
                         {t.name}
-                      </MenuItem>
+                      </option>
                     ))}
                   </TextField>
                   <TextField
                     select
+                    SelectProps={{ native: true }}
                     size="small"
                     label="Scoring Mode"
                     value={draftScoringMode}
@@ -1451,8 +1453,8 @@ export function SavedScheduleBlocksModal({
                     }
                     sx={{ flex: 1 }}
                   >
-                    <MenuItem value="points">Points (Earned / Max)</MenuItem>
-                    <MenuItem value="problems_calculator">Problems Missed</MenuItem>
+                    <option value="points">Points (Earned / Max)</option>
+                    <option value="problems_calculator">Problems Missed</option>
                   </TextField>
                   {draftScoringMode === 'problems_calculator' ? (
                     <TextField

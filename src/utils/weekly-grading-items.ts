@@ -697,7 +697,6 @@ export function parseCellNotesAndAssignmentsToItems(params: {
         const groupIndices: number[] = [i];
         let groupVerifiedBy: string | null = verifiedMeta.verifiedBy;
         let groupVerifiedAt: string | null = verifiedMeta.verifiedAt;
-        let anyMemSubIsCheckbox = false;
         const hasExplicitIndentedSubs =
           i + 1 < rawLines.length && /^\s{2,}/.test(rawLines[i + 1]);
         let j = i + 1;
@@ -740,9 +739,6 @@ export function parseCellNotesAndAssignmentsToItems(params: {
             nextTrimmed.startsWith('[X]') ||
             nextTrimmed.startsWith('☐') ||
             nextTrimmed.startsWith('☑');
-          if (nextIsCheckbox) {
-            anyMemSubIsCheckbox = true;
-          }
           const nextIsBullet =
             nextTrimmed.startsWith('•') ||
             (nextTrimmed.startsWith('-') && !nextTrimmed.startsWith('- [')) ||
@@ -802,7 +798,7 @@ export function parseCellNotesAndAssignmentsToItems(params: {
           ? matchedWeeklyAssign.is_graded === false
             ? 'verified'
             : 'graded'
-          : memHeaderIsSectionHdr || (memHeaderIsBullet && !anyMemSubIsCheckbox)
+          : memHeaderIsSectionHdr || memHeaderIsBullet
           ? 'info'
           : 'verified';
 
@@ -911,7 +907,6 @@ export function parseCellNotesAndAssignmentsToItems(params: {
         const groupIndices: number[] = [i];
         let groupVerifiedBy: string | null = verifiedMeta.verifiedBy;
         let groupVerifiedAt: string | null = verifiedMeta.verifiedAt;
-        let anySubIsCheckbox = false;
 
         const firstNovelAfterColon = strippedForMemory
           .replace(/^novels\s*:?\s*/i, '')
@@ -967,9 +962,6 @@ export function parseCellNotesAndAssignmentsToItems(params: {
             nextTrimmed.startsWith('[X]') ||
             nextTrimmed.startsWith('☐') ||
             nextTrimmed.startsWith('☑');
-          if (nextIsCheckbox) {
-            anySubIsCheckbox = true;
-          }
           const nextInferred = inferWeeklyItemCategoryFromLine(nextTrimmed);
 
           groupSubItems.push({
@@ -1009,7 +1001,7 @@ export function parseCellNotesAndAssignmentsToItems(params: {
           ? matchedWeeklyAssign.is_graded === false
             ? 'verified'
             : 'graded'
-          : headerIsCheckbox || anySubIsCheckbox
+          : headerIsCheckbox
           ? 'verified'
           : 'info';
 
@@ -1313,6 +1305,23 @@ export function parseCellNotesAndAssignmentsToItems(params: {
  * on each selected day of the week so it remains visible on every day of the Weekly Binder while only creating
  * 1 assignment in `school.assignments`!
  */
+function serializeSubItemLine(
+  sub: StructuredSubItem,
+  preserveCheckedState: boolean
+): string | null {
+  const cleanSub = sub.text
+    .trim()
+    .replace(/^-\s*\[[ xX]\]\s*/, '')
+    .replace(/^\[[ xX]\]\s*/, '')
+    .replace(/^[☐☑•*-]\s*/, '')
+    .trim();
+  if (!cleanSub) return null;
+  if (sub.isBullet) {
+    return `  • ${cleanSub}`;
+  }
+  return `  ${preserveCheckedState && sub.checked ? '- [x]' : '- [ ]'} ${cleanSub}`;
+}
+
 export function serializeCellItemsToNotesPayload(
   items: StructuredCellLineItem[]
 ): Array<{
@@ -1411,21 +1420,8 @@ export function serializeCellItemsToNotesPayload(
       // Serialize any grouped multi-line sub-items with 2-space indentation
       if (it.subItems && it.subItems.length > 0) {
         for (const sub of it.subItems) {
-          const cleanSub = sub.text
-            .trim()
-            .replace(/^-\s*\[[ xX]\]\s*/, '')
-            .replace(/^\[[ xX]\]\s*/, '')
-            .replace(/^[☐☑•*-]\s*/, '')
-            .trim();
-          if (!cleanSub) continue;
-          if (
-            (it.category === 'info' && it.infoSubType !== 'header') ||
-            Boolean(sub.isBullet)
-          ) {
-            bodyLines.push(`  • ${cleanSub}`);
-          } else {
-            bodyLines.push(`  ${sub.checked ? '- [x]' : '- [ ]'} ${cleanSub}`);
-          }
+          const line = serializeSubItemLine(sub, true);
+          if (line) bodyLines.push(line);
         }
       }
     });
@@ -1464,8 +1460,8 @@ export function serializeCellItemsToNotesPayload(
       );
       if (it.subItems && it.subItems.length > 0) {
         for (const sub of it.subItems) {
-          const cleanSub = sub.text.trim().replace(/^[-*•]\s*/, '');
-          if (cleanSub) lines.push(`  • ${cleanSub}`);
+          const line = serializeSubItemLine(sub, true);
+          if (line) lines.push(line);
         }
       }
     }
@@ -1763,21 +1759,8 @@ export function serializeItemsToRecurringTemplateText(
 
     if (it.subItems && it.subItems.length > 0) {
       for (const sub of it.subItems) {
-        const cleanSub = sub.text
-          .trim()
-          .replace(/^-\s*\[[ xX]\]\s*/, '')
-          .replace(/^\[[ xX]\]\s*/, '')
-          .replace(/^[☐☑•*-]\s*/, '')
-          .trim();
-        if (!cleanSub) continue;
-        if (
-          (it.category === 'info' && it.infoSubType !== 'header') ||
-          Boolean(sub.isBullet)
-        ) {
-          lines.push(`  • ${cleanSub}`);
-        } else {
-          lines.push(`  - [ ] ${cleanSub}`);
-        }
+        const line = serializeSubItemLine(sub, false);
+        if (line) lines.push(line);
       }
     }
   }

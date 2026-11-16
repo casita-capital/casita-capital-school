@@ -1681,11 +1681,25 @@ function GradebookHubContent() {
                   setGlobalSetupMenuOpen((prev) => !prev);
                 }}
                 sx={{
-                  fontWeight: 600,
+                  fontWeight: 700,
                   textTransform: 'none',
-                  borderColor: 'divider',
                   height: 38,
+                  px: 1.5,
                   whiteSpace: 'nowrap',
+                  bgcolor: 'background.paper',
+                  color: 'text.primary',
+                  borderColor: (theme) =>
+                    theme.palette.mode === 'dark'
+                      ? theme.palette.neutral[600]
+                      : theme.palette.neutral[400],
+                  boxShadow: (theme) => theme.shadows[1],
+                  '&:hover': {
+                    bgcolor: (theme) =>
+                      theme.palette.mode === 'dark'
+                        ? theme.palette.neutral[800]
+                        : theme.palette.neutral[100],
+                    borderColor: 'primary.main',
+                  },
                 }}
               >
                 Setup &amp; Rules

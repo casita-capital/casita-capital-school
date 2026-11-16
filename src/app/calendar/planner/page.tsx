@@ -5820,7 +5820,25 @@ function PlannerContent() {
                   color="inherit"
                   startIcon={<Sliders size={14} />}
                   onClick={() => setOpenTypesManagerModal(true)}
-                  sx={{ fontWeight: 700, fontSize: '0.75rem', borderRadius: 1, textTransform: 'none' }}
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.75rem',
+                    borderRadius: 1,
+                    textTransform: 'none',
+                    bgcolor: 'background.paper',
+                    color: 'text.primary',
+                    borderColor: (theme) =>
+                      theme.palette.mode === 'dark'
+                        ? theme.palette.neutral[600]
+                        : theme.palette.neutral[400],
+                    '&:hover': {
+                      bgcolor: (theme) =>
+                        theme.palette.mode === 'dark'
+                          ? theme.palette.neutral[800]
+                          : theme.palette.neutral[100],
+                      borderColor: 'primary.main',
+                    },
+                  }}
                 >
                   Assignment Types
                 </Button>

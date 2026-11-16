@@ -2016,9 +2016,27 @@ export function UnifiedCellItemsEditor({
             color="inherit"
             startIcon={<Sliders size={13} />}
             onClick={onOpenTypesManager}
-            sx={{ fontWeight: 700, fontSize: '0.72rem', borderRadius: 1, textTransform: 'none' }}
+            sx={{
+              fontWeight: 700,
+              fontSize: '0.72rem',
+              borderRadius: 1,
+              textTransform: 'none',
+              bgcolor: 'background.paper',
+              color: 'text.primary',
+              borderColor: (t) =>
+                t.palette.mode === 'dark'
+                  ? t.palette.neutral[600]
+                  : t.palette.neutral[400],
+              '&:hover': {
+                bgcolor: (t) =>
+                  t.palette.mode === 'dark'
+                    ? t.palette.neutral[800]
+                    : t.palette.neutral[100],
+                borderColor: 'primary.main',
+              },
+            }}
           >
-            Types
+            Assignment Types
           </Button>
           <Button
             size="small"
@@ -2295,8 +2313,7 @@ export function UnifiedCellItemsEditor({
                               verifiedAt: preservedVerAt,
                               subItems: (row.subItems || []).map((s) => ({
                                 ...s,
-                                isBullet: true,
-                                checked: false,
+                                checked: s.isBullet ? false : s.checked,
                               })),
                             });
                           } else if (nextRole === 'info') {
@@ -2311,8 +2328,7 @@ export function UnifiedCellItemsEditor({
                               verifiedAt: preservedVerAt,
                               subItems: (row.subItems || []).map((s) => ({
                                 ...s,
-                                isBullet: true,
-                                checked: false,
+                                checked: s.isBullet ? false : s.checked,
                               })),
                             });
                           } else if (nextRole === 'verified') {
@@ -2926,6 +2942,7 @@ export function UnifiedCellItemsEditor({
                       >
                         <TextField
                           select
+                          SelectProps={{ native: true }}
                           size="small"
                           label="Type"
                           value={row.assignmentCategory || 'homework'}
@@ -2941,17 +2958,18 @@ export function UnifiedCellItemsEditor({
                         >
                           {assignmentTypes.length > 0 ? (
                             assignmentTypes.map((t) => (
-                              <MenuItem key={t.slug} value={t.slug}>
+                              <option key={t.slug} value={t.slug}>
                                 {t.name}
-                              </MenuItem>
+                              </option>
                             ))
                           ) : (
-                            <MenuItem value="homework">Homework</MenuItem>
+                            <option value="homework">Homework</option>
                           )}
                         </TextField>
 
                         <TextField
                           select
+                          SelectProps={{ native: true }}
                           size="small"
                           label="Scoring"
                           value={
@@ -2969,8 +2987,8 @@ export function UnifiedCellItemsEditor({
                             '& .MuiInputBase-input': { py: 0.45, fontSize: '0.75rem' },
                           }}
                         >
-                          <MenuItem value="points">Points</MenuItem>
-                          <MenuItem value="problems_calculator">Problems</MenuItem>
+                          <option value="points">Points</option>
+                          <option value="problems_calculator">Problems</option>
                         </TextField>
 
                         {row.scoringMode === 'problems_calculator' ? (
@@ -4620,6 +4638,7 @@ export function UnifiedCellItemsEditor({
                   >
                     <TextField
                       select
+                      SelectProps={{ native: true }}
                       size="small"
                       label="Category"
                       value={autoRuleAssignCategory}
@@ -4629,14 +4648,15 @@ export function UnifiedCellItemsEditor({
                       sx={{ flex: 1 }}
                     >
                       {assignmentTypes.map((t) => (
-                        <MenuItem key={t.slug} value={t.slug}>
+                        <option key={t.slug} value={t.slug}>
                           {t.name}
-                        </MenuItem>
+                        </option>
                       ))}
                     </TextField>
 
                     <TextField
                       select
+                      SelectProps={{ native: true }}
                       size="small"
                       label="Scoring Mode"
                       value={autoRuleScoringMode}
@@ -4645,8 +4665,8 @@ export function UnifiedCellItemsEditor({
                       }
                       sx={{ flex: 1 }}
                     >
-                      <MenuItem value="points">Points (X / Max)</MenuItem>
-                      <MenuItem value="problems_calculator">Problems Missed</MenuItem>
+                      <option value="points">Points (X / Max)</option>
+                      <option value="problems_calculator">Problems Missed</option>
                     </TextField>
 
                     {autoRuleScoringMode === 'problems_calculator' ? (
